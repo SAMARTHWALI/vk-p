@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Feed API Response Viewer</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+        }
+
+        pre {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Feed API Response Structure</h2>
+    <div id="result"></div>
+
+    <script>
+        async function testAPI() {
+            const result = document.getElementById('result');
+            const browserToken = 'VKN_USER_4321F8D7D72A299B7587';
+            const url = `http://localhost/vishwakannadanaadi-public/api/articles/feed.php?browser_token=${browserToken}&page=1&limit=10`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                result.innerHTML = `
+                <p class="${data.success ? 'success' : 'error'}">
+                    <strong>Success:</strong> ${data.success}
+                </p>
+                <p><strong>Message:</strong> ${data.message || 'N/A'}</p>
+                <p><strong>Response Structure:</strong></p>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+                
+                <h3>Access Paths:</h3>
+                <p>data.articles = ${data.articles ? 'EXISTS ✓' : 'MISSING ✗'}</p>
+                <p>data.data = ${data.data ? 'EXISTS ✓' : 'MISSING ✗'}</p>
+                ${data.articles ? `<p>Article count: ${data.articles.length}</p>` : ''}
+                ${data.data?.articles ? `<p>data.data.articles count: ${data.data.articles.length}</p>` : ''}
+            `;
+            } catch (error) {
+                result.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+        }
+
+        testAPI();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Test save-categories API</title>
+</head>
+
+<body>
+    <h2>Testing save-categories API directly</h2>
+    <button onclick="testAPI()">Click to Test API</button>
+    <pre id="result"></pre>
+
+    <script>
+        async function testAPI() {
+            const result = document.getElementById('result');
+            result.textContent = 'Testing...';
+
+            try {
+                const response = await fetch('http://localhost/vishwakannadanaadi-public/api/guest/save-categories.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        browser_token: 'VKN_USER_TEST123',
+                        category_ids: [1, 2, 3],
+                        is_initial: true,
+                        platform: 'web'
+                    })
+                });
+
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+
+                if (!data.success) {
+                    result.style.color = 'red';
+                } else {
+                    result.style.color = 'green';
+                }
+            } catch (error) {
+                result.textContent = 'Error: ' + error.message;
+                result.style.color = 'red';
+            }
+        }
+    </script>
+</body>
+
+</html>
