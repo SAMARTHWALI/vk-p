@@ -8,6 +8,8 @@ const KEYS = {
     THEME_MODE: 'vkn_theme_mode',
     LAST_APP_OPEN: 'vkn_last_app_open',
     VIEWED_ARTICLES: 'vkn_viewed_articles', // Locally cached viewed article IDs
+    SAVED_ARTICLES: 'vkn_saved_articles', // Bookmarked articles
+    CACHED_FEED: 'vkn_cached_feed', // Fallback cache for HomeScreen
 };
 
 export const StorageService = {
@@ -134,6 +136,59 @@ export const StorageService = {
             }
         } catch (e) {
             console.error('Error marking article viewed', e);
+        }
+    },
+
+    // --- Bookmark Service ---
+    getSavedArticles: async () => {
+        try {
+            const jsonValue = await AsyncStorage.getItem(KEYS.SAVED_ARTICLES);
+            return jsonValue != null ? JSON.parse(jsonValue) : [];
+        } catch (e) {
+            console.error('Error getting saved articles', e);
+            return [];
+        }
+    },
+    isArticleSaved: async (articleId) => {
+        try {
+            const saved = await StorageService.getSavedArticles();
+            return saved.some(a => String(a.id) === String(articleId));
+        } catch (e) {
+            return false;
+        }
+    },
+    toggleSavedArticle: async (article) => {
+        try {
+            let saved = await StorageService.getSavedArticles();
+            const exists = saved.some(a => String(a.id) === String(article.id));
+            if (exists) {
+                saved = saved.filter(a => String(a.id) !== String(article.id));
+            } else {
+                saved.push(article);
+            }
+            await AsyncStorage.setItem(KEYS.SAVED_ARTICLES, JSON.stringify(saved));
+            return !exists;
+        } catch (e) {
+            console.error('Error toggling saved article', e);
+            return false;
+        }
+    },
+
+    // --- Feed Caching ---
+    setCachedFeed: async (feedData) => {
+        try {
+            await AsyncStorage.setItem(KEYS.CACHED_FEED, JSON.stringify(feedData));
+        } catch (e) {
+            console.error('Error setting cached feed', e);
+        }
+    },
+    getCachedFeed: async () => {
+        try {
+            const jsonValue = await AsyncStorage.getItem(KEYS.CACHED_FEED);
+            return jsonValue != null ? JSON.parse(jsonValue) : [];
+        } catch (e) {
+            console.error('Error getting cached feed', e);
+            return [];
         }
     },
 

@@ -6,8 +6,8 @@
 
 // Base URL for media — must match the running PHP server port
 const MEDIA_BASE_URL = (typeof window !== 'undefined' && window.document)
-    ? 'http://localhost'
-    : 'http://10.0.2.2';
+    ? 'http://localhost/vk/vishwakannadanaadi/'
+    : 'http://10.0.2.2/vk/vishwakannadanaadi/';
 
 /**
  * Generate a local SVG data URI placeholder (no external service needed)
@@ -31,8 +31,17 @@ export const getImageUrl = (imagePath) => {
         return imagePath;
     }
 
-    // Database paths already start with /vishwakannadanaadi/
-    return `${MEDIA_BASE_URL}${imagePath}`;
+    // Sanitize path (strip leading slash if present to avoid double-slash)
+    const sanitizedPath = imagePath.startsWith('/') ? imagePath.substring(1) : imagePath;
+
+    // Check if the path already includes the target project folder
+    if (sanitizedPath.includes('vishwakannadanaadi/')) {
+        // Just prepend the hostname/base
+        return `http://localhost/vk/${sanitizedPath}`;
+    }
+
+    // Standard CMS relative path from DB
+    return `http://localhost/vk/vishwakannadanaadi/${sanitizedPath}`;
 };
 
 /**

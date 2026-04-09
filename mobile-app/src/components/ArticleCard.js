@@ -1,24 +1,30 @@
-import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity, Platform, Dimensions } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import LikeButton from './LikeButton';
 import VectorIcon from 'react-native-vector-icons/MaterialIcons';
 import { COLORS, SIZES, FONTS, SHADOWS } from '../constants/theme';
 import { getImageUrl } from '../utils/images';
 
 const ArticleCard = ({ article, onPress, isFeatured = false }) => {
+    const [isHovered, setIsHovered] = useState(false);
+    
     // Only show image when there is a real featured_image (not null/empty)
-    const hasImage = article.featured_image &&
-        !article.featured_image.includes('placeholder') &&
+    const hasImage = article.featured_image && 
+        !article.featured_image.includes('placeholder') && 
         article.featured_image.trim() !== '';
     const imageUrl = hasImage ? getImageUrl(article.featured_image) : null;
 
     return (
-        <View style={styles.cardContainer}>
+        <View 
+            style={[styles.cardContainer, isHovered && styles.cardHovered]}
+            onMouseEnter={() => Platform.OS === 'web' && setIsHovered(true)}
+            onMouseLeave={() => Platform.OS === 'web' && setIsHovered(false)}
+        >
             <TouchableOpacity
                 onPress={onPress}
                 activeOpacity={0.9}
             >
-                {/* Image Section - only rendered when a real image exists */}
+                {/* Image Section - Clean Editorial Crop */}
                 {hasImage && (
                     <View style={styles.imageContainer}>
                         <Image
@@ -26,129 +32,101 @@ const ArticleCard = ({ article, onPress, isFeatured = false }) => {
                             style={styles.image}
                             resizeMode="cover"
                         />
-                        <View style={styles.imageOverlay} />
-                        <View style={styles.categoryBadge}>
-                            <Text style={styles.categoryText}>
-                                {article.category_name || 'NEWS'}
-                            </Text>
-                        </View>
                     </View>
                 )}
 
                 {/* Content Section */}
                 <View style={styles.content}>
-                    {!hasImage && (
-                        <Text style={styles.categoryTextPlain}>
-                            {article.category_name || 'NEWS'}
-                        </Text>
-                    )}
+                    {/* Category Label above Title */}
+                    <Text style={styles.categoryTextPlain}>
+                        {article.category_name || 'NEWS'}
+                    </Text>
 
-                    {/* Headline */}
+                    {/* Headline - High Contrast Serif */}
                     <Text style={isFeatured ? styles.titleFeatured : styles.title} numberOfLines={isFeatured ? 3 : 2}>
                         {article.title}
                     </Text>
 
-                    {/* Description */}
-                    <Text style={styles.excerpt} numberOfLines={3}>
-                        {article.content_preview || 'Tap to read more about this story...'}
+                    {/* Excerpt - Editorial Serif Body */}
+                    <Text style={styles.excerpt} numberOfLines={isFeatured ? 4 : 3}>
+                        {article.content_preview || 'Tap to read more about this editorial story from Vishva Kannada Naadi...'}
                     </Text>
 
-                    {/* Meta Row (Now below excerpt like typical news sites) */}
+                    {/* Meta Row - Technical Sans-Serif Contrast */}
                     <View style={styles.metaRow}>
+                        <Text style={styles.authorDateText}>By Vishva Kannada Naadi</Text>
+                        <View style={styles.dotSeparator} />
                         <Text style={styles.date}>
                             {new Date(article.created_at).toLocaleDateString(undefined, {
-                                month: 'long', day: 'numeric', year: 'numeric'
-                            })}
+                                month: 'short', day: 'numeric', year: 'numeric'
+                            }).toUpperCase()}
                         </Text>
-                        <View style={styles.dotSeparator} />
-                        <View style={styles.viewCountContainer}>
-                            <VectorIcon name="visibility" size={14} color={COLORS.textSecondary} />
-                            <Text style={styles.viewCountText}>{article.view_count || 0}</Text>
-                        </View>
                     </View>
                 </View>
             </TouchableOpacity>
-
-            {/* Like Button Footer - Separated from main touchable */}
-            <View style={styles.footerContainer}>
-                <LikeButton
-                    articleId={article.id}
-                    initialCount={article.like_count}
-                    initialLiked={article.is_liked}
-                    size={20}
-                />
-            </View>
         </View>
     );
 };
 
 const styles = StyleSheet.create({
     cardContainer: {
-        backgroundColor: 'transparent',
+        backgroundColor: COLORS.surface,
         borderRadius: 0,
         overflow: 'hidden',
-        marginBottom: 32,
-        paddingBottom: 24,
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(0,0,0,0.1)',
+        marginBottom: 30,
+        transitionDuration: '0.2s',
+        transitionProperty: 'opacity, transform',
         cursor: 'pointer',
+    },
+    cardHovered: {
+        opacity: 0.9,
     },
     imageContainer: {
         position: 'relative',
         width: '100%',
-        aspectRatio: 16 / 9,
+        aspectRatio: 16 / 10,
         backgroundColor: COLORS.surfaceDark,
         overflow: 'hidden',
-        marginBottom: 16,
     },
     image: {
         width: '100%',
         height: '100%',
     },
-    imageOverlay: {
-        ...StyleSheet.absoluteFillObject,
-        backgroundColor: 'rgba(0,0,0,0.02)',
-    },
-    categoryBadge: {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        backgroundColor: '#d32f2f',
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        zIndex: 10,
-    },
-    categoryText: {
-        fontSize: 10,
-        fontWeight: '800',
-        color: COLORS.white,
-        letterSpacing: 1,
-        textTransform: 'uppercase',
-    },
     categoryTextPlain: {
         fontSize: 12,
-        fontWeight: '800',
-        color: '#d32f2f',
-        letterSpacing: 1,
+        fontWeight: '900',
+        color: COLORS.primary, // Red category like Fox New York
+        letterSpacing: 1.5,
         textTransform: 'uppercase',
-        marginBottom: 8,
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        marginBottom: 10,
+        fontFamily: 'Inter',
     },
     content: {
-        paddingHorizontal: 0,
-        paddingTop: 0,
+        paddingVertical: 16,
+        paddingHorizontal: 0, // Align text with image edges
     },
     metaRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: 12,
-        marginBottom: 16,
+        marginTop: 16,
+        paddingTop: 16,
+        borderTopWidth: 1,
+        borderTopColor: COLORS.border,
+    },
+    authorDateText: {
+        fontSize: 11,
+        fontWeight: '700',
+        color: COLORS.textTertiary,
+        fontFamily: 'Inter',
+        letterSpacing: 0.5,
+        textTransform: 'uppercase',
     },
     date: {
-        fontSize: 13,
-        fontWeight: '500',
-        color: COLORS.textSecondary,
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontSize: 11,
+        fontWeight: '700',
+        color: COLORS.textTertiary,
+        fontFamily: 'Inter',
+        letterSpacing: 0.5,
     },
     dotSeparator: {
         width: 3,
@@ -157,47 +135,28 @@ const styles = StyleSheet.create({
         backgroundColor: COLORS.borderDark,
         marginHorizontal: 10,
     },
-    viewCountContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    viewCountText: {
-        fontSize: 13,
-        color: COLORS.textSecondary,
-        marginLeft: 4,
-        fontWeight: '500',
-    },
     title: {
-        fontSize: 20,
-        lineHeight: 28,
+        fontSize: 24,
+        lineHeight: 30,
         fontWeight: '800',
-        color: '#111111',
+        color: COLORS.textPrimary,
         marginBottom: 12,
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        letterSpacing: -0.5,
+        fontFamily: 'Playfair Display',
     },
     titleFeatured: {
-        fontSize: 32,
-        lineHeight: 40,
-        fontWeight: '800',
-        color: '#111111',
+        fontSize: 40,
+        lineHeight: 48,
+        fontWeight: '900',
+        color: COLORS.textPrimary,
         marginBottom: 16,
-        fontFamily: 'Georgia, serif', // Adding serif option for massive feature titles
-        letterSpacing: -0.5,
+        fontFamily: 'Playfair Display',
     },
     excerpt: {
-        fontSize: 15,
-        lineHeight: 24,
-        color: '#555555',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-    },
-    footerContainer: {
-        paddingHorizontal: 0,
-        paddingTop: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
+        fontSize: 16,
+        lineHeight: 26,
+        color: COLORS.textSecondary,
+        fontFamily: 'Georgia, serif',
+    }
 });
 
 export default ArticleCard;

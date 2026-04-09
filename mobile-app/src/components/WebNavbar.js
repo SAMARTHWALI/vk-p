@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform, useWindowDimensions } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useNavigationState } from '@react-navigation/native';
 import { COLORS, SIZES, FONTS, SHADOWS } from '../constants/theme';
 import { StorageService } from '../utils/storage';
 import VectorIcon from 'react-native-vector-icons/MaterialIcons';
@@ -10,6 +10,12 @@ const WebNavbar = () => {
     const navigation = useNavigation();
     const { width } = useWindowDimensions();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    // Get current feedType from navigation state
+    const feedType = useNavigationState(state => {
+        const route = state?.routes[state.index];
+        return route?.params?.feedType || 'recommended';
+    });
 
     useEffect(() => {
         checkLoginStatus();
@@ -30,7 +36,6 @@ const WebNavbar = () => {
                 showSearch
                 onSearchPress={() => { }}
                 showProfile
-                onProfilePress={() => navigation.navigate('Main', { screen: 'ProfileTab' })}
             />
         );
     }
@@ -38,64 +43,66 @@ const WebNavbar = () => {
     // Magazine Desktop View
     return (
         <View style={styles.headerWrapper}>
-            {/* Top Red Banner Area */}
-            <View style={styles.topBanner}>
-                <View style={[styles.contentBlock, styles.bannerContent]}>
-                    <View style={styles.bannerLeft}>
-                        {/* Placeholder for top small links or social */}
-                        <Text style={styles.topSmallText}></Text>
+            {/* Top Bar for utility links */}
+            <View style={styles.topUtilityBar}>
+                <View style={[styles.contentBlock, styles.utilityContent]}>
+                    <View style={styles.utilityLeft}>
+                        <Text style={styles.dateText}>
+                            {new Date().toLocaleDateString(undefined, {
+                                weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+                            }).toUpperCase()}
+                        </Text>
                     </View>
-                    
-                    {/* Main Brand Logo */}
-                    <TouchableOpacity onPress={() => navigation.navigate('Main', { screen: 'HomeTab' })} style={styles.logoWrapper}>
-                        <Text style={styles.mainBrandText}>ವಿಶ್ವ ಕನ್ನಡ ನಾಡಿ</Text>
-                    </TouchableOpacity>
-
-                    <View style={styles.bannerRight}>
-                        <TouchableOpacity style={styles.searchBtn}>
-                            <Text style={styles.searchBtnText}>SEARCH</Text>
-                            <VectorIcon name="search" size={18} color={COLORS.white} />
-                        </TouchableOpacity>
+                    <View style={styles.utilityRight}>
+                        {isLoggedIn ? (
+                            <TouchableOpacity style={styles.utilityItem} onPress={() => navigation.navigate('Main', { screen: 'ProfileTab' })}>
+                                <Text style={styles.utilityLinkText}>ACCOUNT</Text>
+                            </TouchableOpacity>
+                        ) : (
+                            <TouchableOpacity style={styles.utilityItem} onPress={() => navigation.navigate('Login')}>
+                                <Text style={styles.utilityLinkText}>SIGN IN / SUBSCRIBE</Text>
+                            </TouchableOpacity>
+                        )}
                     </View>
                 </View>
             </View>
 
-            {/* Sub-Navigation Black Bar */}
+            {/* Main Masthead Area */}
+            <View style={styles.masthead}>
+                <View style={[styles.contentBlock, styles.mastheadContent]}>
+                    <TouchableOpacity 
+                        onPress={() => navigation.navigate('Main', { screen: 'HomeTab' })} 
+                        style={styles.logoWrapper}
+                    >
+                        <Text style={styles.mainBrandText}>ವಿಶ್ವ ಕನ್ನಡ ನಾಡಿ</Text>
+                        <Text style={styles.sloganText}>THE VOICE OF KARNATAKA</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+
+            {/* Navigation Bar */}
             <View style={styles.subNavBar}>
                 <View style={[styles.contentBlock, styles.subNavContent]}>
                     <View style={styles.links}>
                         <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Main', { screen: 'HomeTab' })}>
-                            <Text style={[styles.navItemText, styles.navItemActive]}>HOME</Text>
+                            <Text style={[styles.navItemText, feedType === 'recommended' && styles.navItemActive]}>HOME</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Main', { screen: 'HomeTab', params: { feedType: 'latest' } })}>
+                            <Text style={[styles.navItemText, feedType === 'latest' && styles.navItemActive]}>LATEST</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Main', { screen: 'HomeTab', params: { feedType: 'trending' } })}>
+                            <Text style={[styles.navItemText, feedType === 'trending' && styles.navItemActive]}>TRENDING</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('CategorySelection')}>
                             <Text style={styles.navItemText}>CATEGORIES</Text>
-                            <VectorIcon name="keyboard-arrow-down" size={16} color={COLORS.white} />
-                        </TouchableOpacity>
-                        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Main', { screen: 'HomeTab', params: { feedType: 'latest' } })}>
-                            <Text style={styles.navItemText}>LATEST NEWS</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Main', { screen: 'HomeTab', params: { feedType: 'trending' } })}>
-                            <Text style={styles.navItemText}>TRENDING</Text>
                         </TouchableOpacity>
                     </View>
 
-                    {/* Auth Action */}
-                    {isLoggedIn ? (
-                        <TouchableOpacity
-                            style={styles.loginButton}
-                            onPress={() => navigation.navigate('Main', { screen: 'ProfileTab' })}
-                        >
-                            <VectorIcon name="person" size={16} color={COLORS.white} style={{ marginRight: 6 }} />
-                            <Text style={styles.loginButtonText}>MY ACCOUNT</Text>
+                    <View style={styles.navRight}>
+                        <TouchableOpacity style={styles.searchBtn}>
+                            <VectorIcon name="search" size={20} color={COLORS.textPrimary} />
                         </TouchableOpacity>
-                    ) : (
-                        <TouchableOpacity
-                            style={styles.loginButton}
-                            onPress={() => navigation.navigate('Login')}
-                        >
-                            <Text style={styles.loginButtonText}>LOGIN</Text>
-                        </TouchableOpacity>
-                    )}
+                    </View>
                 </View>
             </View>
         </View>
@@ -105,15 +112,43 @@ const WebNavbar = () => {
 const styles = StyleSheet.create({
     headerWrapper: {
         width: '100%',
-        position: 'sticky',
-        top: 0,
+        backgroundColor: COLORS.white,
+        borderBottomWidth: 4,
+        borderBottomColor: COLORS.textPrimary,
         zIndex: 1000,
-        backgroundColor: COLORS.background,
     },
-    topBanner: {
-        backgroundColor: '#d32f2f', // Premium deep red matching reference
-        width: '100%',
-        paddingVertical: 20,
+    topUtilityBar: {
+        height: 32, // Reduced from 40
+        borderBottomWidth: 1,
+        borderBottomColor: COLORS.border,
+        justifyContent: 'center',
+    },
+    utilityContent: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    dateText: {
+        fontSize: 11,
+        fontWeight: '700',
+        color: COLORS.textTertiary,
+        letterSpacing: 1,
+    },
+    utilityRight: {
+        flexDirection: 'row',
+    },
+    utilityItem: {
+        marginLeft: 20,
+    },
+    utilityLinkText: {
+        fontSize: 11,
+        fontWeight: '800',
+        color: COLORS.textPrimary,
+        letterSpacing: 1,
+    },
+    masthead: {
+        paddingVertical: 12, // Reduced from 30
+        backgroundColor: COLORS.white,
     },
     contentBlock: {
         maxWidth: 1200,
@@ -121,96 +156,62 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
         paddingHorizontal: SIZES.spacing_lg,
     },
-    bannerContent: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
+    mastheadContent: {
         alignItems: 'center',
-    },
-    bannerLeft: {
-        flex: 1,
-    },
-    topSmallText: {
-        color: 'rgba(255,255,255,0.8)',
-        fontSize: 12,
-        fontWeight: '600',
+        justifyContent: 'center',
     },
     logoWrapper: {
-        flex: 2,
         alignItems: 'center',
     },
     mainBrandText: {
-        fontSize: 48,
-        fontWeight: '800',
-        color: COLORS.white,
-        fontFamily: 'Noto Sans Kannada',
+        fontSize: 36, // Reduced from 64
+        fontWeight: '900',
+        color: COLORS.textPrimary,
+        fontFamily: 'Playfair Display',
         letterSpacing: -1,
-        textShadowColor: 'rgba(0, 0, 0, 0.1)',
-        textShadowOffset: { width: 0, height: 2 },
-        textShadowRadius: 4,
+        lineHeight: 40,
     },
-    bannerRight: {
-        flex: 1,
-        alignItems: 'flex-end',
-    },
-    searchBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 20,
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.2)',
-    },
-    searchBtnText: {
-        color: COLORS.white,
-        fontWeight: '600',
-        fontSize: 12,
-        marginRight: 6,
-        letterSpacing: 1,
+    sloganText: {
+        fontSize: 10, // Reduced from 12
+        fontWeight: '800',
+        color: COLORS.primary,
+        letterSpacing: 4,
+        marginTop: 2,
+        textTransform: 'uppercase',
     },
     subNavBar: {
-        backgroundColor: '#000000',
-        width: '100%',
+        height: 44, // Reduced from 50
+        borderTopWidth: 1,
+        borderTopColor: COLORS.border,
+        justifyContent: 'center',
     },
     subNavContent: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        height: 50,
     },
     links: {
         flexDirection: 'row',
-        height: '100%',
     },
     navItem: {
-        paddingHorizontal: 20,
-        height: '100%',
-        justifyContent: 'center',
-        alignItems: 'center',
-        flexDirection: 'row',
-        borderRightWidth: 1,
-        borderRightColor: 'rgba(255,255,255,0.1)',
+        marginRight: 35,
     },
     navItemText: {
-        color: COLORS.white,
-        fontWeight: '700',
         fontSize: 13,
-        letterSpacing: 1,
+        fontWeight: '800',
+        color: COLORS.textPrimary,
+        letterSpacing: 1.5,
     },
     navItemActive: {
-        color: '#d32f2f', // Red active state
+        color: COLORS.primary,
+        borderBottomWidth: 2,
+        borderBottomColor: COLORS.primary,
     },
-    loginButton: {
+    navRight: {
         flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 15,
     },
-    loginButtonText: {
-        color: COLORS.white,
-        fontWeight: '700',
-        fontSize: 12,
-        letterSpacing: 1,
+    searchBtn: {
+        padding: 5,
     },
 });
 

@@ -15,6 +15,7 @@ import axios from 'axios';
 import { API_CONFIG } from '../config/api';
 import { StorageService } from '../utils/storage';
 import { theme } from '../config/theme';
+import VectorIcon from 'react-native-vector-icons/MaterialIcons';
 
 const LoginScreen = ({ navigation }) => {
     const [email, setEmail] = useState('');
@@ -71,6 +72,14 @@ const LoginScreen = ({ navigation }) => {
             style={styles.container}
         >
             <ScrollView contentContainerStyle={styles.scrollContent}>
+                {navigation.canGoBack() && (
+                    <TouchableOpacity 
+                        style={styles.backButton} 
+                        onPress={() => navigation.goBack()}
+                    >
+                        <VectorIcon name="arrow-back" size={24} color={theme.colors.text} />
+                    </TouchableOpacity>
+                )}
                 <View style={styles.header}>
                     <Text style={styles.title}>Welcome Back</Text>
                     <Text style={styles.subtitle}>Sign in to continue</Text>
@@ -141,6 +150,14 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         justifyContent: 'center',
         padding: 24,
+        position: 'relative',
+    },
+    backButton: {
+        position: 'absolute',
+        top: 24,
+        left: 24,
+        zIndex: 10,
+        padding: 8,
     },
     header: {
         marginBottom: 40,

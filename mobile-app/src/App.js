@@ -2,9 +2,14 @@ import React, { useEffect, useState } from 'react';
 import AppNavigator from './navigation/AppNavigator';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar, View, ActivityIndicator, Platform } from 'react-native';
+import { HelmetProvider } from 'react-helmet-async';
+import { createNavigationContainerRef } from '@react-navigation/native';
+import { NotificationService } from './utils/NotificationService';
 import { StorageService } from './utils/storage';
 import axios from 'axios';
 import { API_CONFIG } from './config/api';
+
+const navigationRef = createNavigationContainerRef();
 
 const App = () => {
     const [isReady, setIsReady] = useState(false);
@@ -45,6 +50,16 @@ const App = () => {
         };
 
         initSession();
+
+        // Push Notifications
+        NotificationService.requestUserPermission().then(granted => {
+            if (granted) NotificationService.getFCMToken();
+        });
+        
+        const unsubscribeNotifications = NotificationService.setupNotificationListeners(navigationRef);
+        return () => {
+            if (unsubscribeNotifications) unsubscribeNotifications();
+        }
     }, []);
 
     if (!isReady) {
@@ -56,10 +71,12 @@ const App = () => {
     }
 
     return (
-        <SafeAreaProvider>
-            <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
-            <AppNavigator />
-        </SafeAreaProvider>
+        <HelmetProvider>
+            <SafeAreaProvider>
+                <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+                <AppNavigator navigationRef={navigationRef} />
+            </SafeAreaProvider>
+        </HelmetProvider>
     );
 };
 

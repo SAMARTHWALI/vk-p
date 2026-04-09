@@ -1,110 +1,104 @@
 export const COLORS = {
-    // Brand Colors
-    primary: '#D32F2F', // Deep Red
-    primaryDark: '#B71C1C',
-    primaryLight: '#FFCDD2',
+    // Brand Colors (Fox New York Inspired)
+    primary: '#E21F26', // Bold News Red
+    primaryDark: '#B70F22',
+    primaryLight: '#FFEDF0',
 
-    secondary: '#FFC107', // Golden Yellow
-    secondaryDark: '#FFA000',
-    secondaryLight: '#FFECB3',
+    secondary: '#1A1A1A', // Jet Black
+    secondaryDark: '#000000',
+    secondaryLight: '#F5F5F5',
 
     // Backgrounds
-    background: '#FAFAFA', // Soft off-white
-    surface: '#FFFFFF', // Pure white
-    surfaceDark: '#F5F5F5',
+    background: '#FFFFFF', // Pure White Editorial
+    surface: '#FFFFFF',
+    surfaceDark: '#F9F9F9',
 
-    // Text (Professional hierarchy)
-    textPrimary: '#212121', // Headlines & important text
-    textSecondary: '#757575', // Meta information
-    textBody: '#424242', // Body text
-    textTertiary: '#9E9E9E',
+    // Text (Classic Newspaper Hierarchy)
+    textPrimary: '#000000', // Absolute Black for Headlines
+    textSecondary: '#555555', // Sub-headlines / Excerpts
+    textBody: '#333333', // Reading text
+    textTertiary: '#888888', // Meta info
     white: '#FFFFFF',
 
     // Status
-    error: '#D32F2F',
-    success: '#388E3C',
-    warning: '#FBC02D',
-    info: '#1976D2',
+    error: '#C62828',
+    success: '#2E7D32',
+    warning: '#F9A825',
+    info: '#1565C0',
 
     // Common
     transparent: 'transparent',
     overlay: 'rgba(0,0,0,0.5)',
-    border: '#F0F0F0', // Subtle border
-    borderDark: '#E0E0E0',
+    border: '#EAEAEA', // Thin Newsline
+    borderDark: '#D1D1D1',
 };
 
-// 8px Spacing System (Professional & Consistent)
+// Magazine Spacing System
 export const SIZES = {
-    // Base spacing unit (8px)
     base: 8,
-    spacing_xs: 4,  // 0.5x
-    spacing_sm: 8,  // 1x
-    spacing_md: 16, // 2x (normal gap)
-    spacing_lg: 24, // 3x (section gap)
-    spacing_xl: 32, // 4x
-    spacing_xxl: 40, // 5x
+    spacing_xs: 4,
+    spacing_sm: 8,
+    spacing_md: 16,
+    spacing_lg: 24,
+    spacing_xl: 32,
+    spacing_xxl: 48,
 
-    // Border Radius (Softer, more modern)
-    radius: 12,
-    radius_sm: 8,
-    radius_md: 12,
-    radius_lg: 16,
-    radius_xl: 20,
+    // Borders (Sharp Newspaper Corners)
+    radius: 0,
+    radius_sm: 0,
+    radius_md: 0,
+    radius_lg: 0,
+    radius_xl: 0,
     radius_pill: 999,
 
-    // Padding shortcuts
     padding: 16,
-    padding_sm: 8,
-    padding_md: 16,
-    padding_lg: 24,
+    padding_sm: 10,
+    padding_md: 20,
+    padding_lg: 30,
 
-    // Font Sizes (Refined for readability)
-    h1: 20, // Card headlines
-    h2: 18,
-    h3: 16,
-    h4: 14,
-    body1: 15, // Description
-    body2: 14,
-    body3: 13, // Meta text
-    body4: 11, // Category tag
+    // Magazine Font Sizes
+    h1: 42, // Main Hero Headline
+    h2: 24, // Section Headings
+    h3: 20, // Article Titles
+    h4: 16, // Sub-titles
+    body1: 17, // Editorial Body
+    body2: 15, // Standard Body
+    body3: 13, // Meta Info
+    body4: 11, // Tags
     caption: 12,
 
-    // App Dimensions
-    containerWidth: 760, // Max content width
-    headerHeight: 64,
+    containerWidth: 1200, // Max Magazine width
+    headerHeight: 140, // Compacted masthead
 };
 
 export const FONTS = {
-    // Headlines (Strong and clear)
-    h1: { fontFamily: 'Poppins-SemiBold', fontSize: SIZES.h1, lineHeight: 28, fontWeight: '600' },
-    h2: { fontFamily: 'Poppins-SemiBold', fontSize: SIZES.h2, lineHeight: 26, fontWeight: '600' },
-    h3: { fontFamily: 'Poppins-SemiBold', fontSize: SIZES.h3, lineHeight: 24, fontWeight: '600' },
-    h4: { fontFamily: 'Poppins-Medium', fontSize: SIZES.h4, lineHeight: 22, fontWeight: '500' },
+    // Headlines (Serif - Playfair Display)
+    h1: { fontFamily: 'Playfair Display', fontSize: SIZES.h1, lineHeight: 52, fontWeight: '900' },
+    h2: { fontFamily: 'Playfair Display', fontSize: SIZES.h2, lineHeight: 32, fontWeight: '700' },
+    h3: { fontFamily: 'Playfair Display', fontSize: SIZES.h3, lineHeight: 28, fontWeight: '700' },
+    h4: { fontFamily: 'Playfair Display', fontSize: SIZES.h4, lineHeight: 24, fontWeight: '600' },
 
-    // Body text (Readable and calm)
-    body1: { fontFamily: 'Inter-Regular', fontSize: SIZES.body1, lineHeight: 24 }, // 1.6 ratio
-    body2: { fontFamily: 'Inter-Regular', fontSize: SIZES.body2, lineHeight: 22 },
-    body3: { fontFamily: 'Inter-Regular', fontSize: SIZES.body3, lineHeight: 20 },
-
-    // Small text (Meta, captions)
-    meta: { fontFamily: 'Inter-Regular', fontSize: SIZES.body3, lineHeight: 18 },
-    caption: { fontFamily: 'Inter-Medium', fontSize: SIZES.caption, lineHeight: 16, fontWeight: '500' },
-
-    // Category tag (Tight and premium)
+    // Body text (Editorial Serif - Frank Ruhl Libre)
+    body1: { fontFamily: 'Frank Ruhl Libre', fontSize: SIZES.body1, lineHeight: 28 },
+    body2: { fontFamily: 'Frank Ruhl Libre', fontSize: SIZES.body2, lineHeight: 24 },
+    
+    // UI Elements (Modern Sans-Serif - Inter)
+    meta: { fontFamily: 'Inter', fontSize: SIZES.body3, lineHeight: 18, fontWeight: '500' },
+    caption: { fontFamily: 'Inter', fontSize: SIZES.caption, lineHeight: 16, fontWeight: '400' },
     tag: {
-        fontFamily: 'Inter-SemiBold',
+        fontFamily: 'Inter',
         fontSize: SIZES.body4,
         lineHeight: 16,
-        fontWeight: '600',
-        letterSpacing: 0.5
+        fontWeight: '700',
+        letterSpacing: 2
     },
 
-    // Kannada specific
-    kannadaTitle: { fontFamily: 'NotoSansKannada-Bold', fontSize: SIZES.h2, lineHeight: 28 },
-    kannadaBody: { fontFamily: 'NotoSansKannada-Regular', fontSize: SIZES.body1, lineHeight: 24 },
+    // Kannada
+    kannadaTitle: { fontFamily: 'NotoSansKannada-Bold', fontSize: SIZES.h2, lineHeight: 32 },
+    kannadaBody: { fontFamily: 'NotoSansKannada-Regular', fontSize: SIZES.body1, lineHeight: 28 },
 };
 
-// Professional shadows (Soft and subtle)
+// Editorial Borders (Replace Shadows with Lines)
 export const SHADOWS = {
     none: {
         shadowColor: 'transparent',
@@ -112,35 +106,29 @@ export const SHADOWS = {
         shadowOpacity: 0,
         shadowRadius: 0,
         elevation: 0,
+        borderWidth: 0,
     },
     card: {
-        // Professional card shadow: 0 4px 16px rgba(0,0,0,0.06)
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.06,
-        shadowRadius: 16,
-        elevation: 3,
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        elevation: 0,
+        shadowOpacity: 0,
+    },
+    hover: {
+        borderWidth: 1,
+        borderColor: COLORS.textPrimary,
+        elevation: 0,
+        shadowOpacity: 0,
     },
     light: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 8,
-        elevation: 2,
-    },
-    medium: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.08,
-        shadowRadius: 12,
-        elevation: 4,
+        borderBottomWidth: 1,
+        borderBottomColor: COLORS.border,
+        elevation: 0,
     },
     header: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-        elevation: 2,
+        borderBottomWidth: 3,
+        borderBottomColor: COLORS.textPrimary,
+        elevation: 0,
     },
 };
 

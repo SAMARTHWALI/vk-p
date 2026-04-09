@@ -239,6 +239,35 @@ try {
         $articlesStmt->execute($queryParams);
         $articles = $articlesStmt->fetchAll();
         $recommendationType = 'personalized';
+        
+        // FALLBACK: If personalized query returned no articles, fallback to latest global
+        if (empty($articles)) {
+            $fallbackStmt = $pdo->prepare("
+                SELECT 
+                    a.id,
+                    a.title,
+                    a.slug,
+                    a.content,
+                    a.featured_image,
+                    a.video_url,
+                    a.category_id,
+                    c.category_name as category_name,
+                    a.view_count,
+                    a.like_count,
+                    a.created_at,
+                    a.updated_at
+                FROM articles a
+                LEFT JOIN categories c ON a.category_id = c.id
+                WHERE a.status = 'published'
+                ORDER BY a.created_at DESC
+                LIMIT ? OFFSET ?
+            ");
+            $fallbackStmt->bindValue(1, $limit, PDO::PARAM_INT);
+            $fallbackStmt->bindValue(2, $offset, PDO::PARAM_INT);
+            $fallbackStmt->execute();
+            $articles = $fallbackStmt->fetchAll();
+            $recommendationType = 'fallback_latest';
+        }
         }
     }
     
@@ -276,11 +305,6 @@ try {
         foreach ($articles as &$article) {
             $article['is_liked'] = in_array($article['id'], $dbLikedArticleIds);
             
-            // Fix Image Path: Prepend Base URL if it's a relative path
-            if (!empty($article['featured_image']) && !filter_var($article['featured_image'], FILTER_VALIDATE_URL)) {
-                $article['featured_image'] = $baseUrl . ltrim($article['featured_image'], '/');
-            }
-
             // Truncate content for preview (first 200 characters)
             if (isset($article['content'])) {
                 $article['content_preview'] = mb_substr(strip_tags($article['content']), 0, 200) . '...';

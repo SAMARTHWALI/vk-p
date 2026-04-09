@@ -29,6 +29,15 @@ const HomeScreen = ({ route, navigation }) => {
 
     const fetchFeed = useCallback(async (pageNum = 1, shouldRefresh = false) => {
         try {
+            // 1. Initial fast-paint via Cache
+            if (pageNum === 1 && shouldRefresh && articles.length === 0) {
+                const cached = await StorageService.getCachedFeed();
+                if (cached && cached.length > 0) {
+                    setArticles(cached);
+                    setLoading(false);
+                }
+            }
+
             const browserToken = await StorageService.getBrowserToken();
 
             const params = {
@@ -49,8 +58,13 @@ const HomeScreen = ({ route, navigation }) => {
 
                 if (shouldRefresh) {
                     setArticles(newArticles);
+                    // Update cache for initial page
+                    if (pageNum === 1) StorageService.setCachedFeed(newArticles);
                 } else {
-                    setArticles(prev => [...prev, ...newArticles]);
+                    setArticles(prev => {
+                        const updated = [...prev, ...newArticles];
+                        return updated;
+                    });
                 }
 
                 if (newArticles.length < 10) {
@@ -59,11 +73,12 @@ const HomeScreen = ({ route, navigation }) => {
             }
         } catch (error) {
             console.error('Error fetching feed:', error);
+            // It hit an offline state or error. We retain what we have seamlessly.
         } finally {
             setLoading(false);
             setRefreshing(false);
         }
-    }, [feedType]);
+    }, [feedType, articles.length]);
 
     // Use focus effect to refresh feed when user returns from detail screen
     const { useFocusEffect } = require('@react-navigation/native');
@@ -120,7 +135,12 @@ const HomeScreen = ({ route, navigation }) => {
 
     const renderHeader = () => (
         <View style={styles.listHeader}>
-            <Text style={styles.greetingText}>{greeting}, Reader 👋</Text>
+            <View style={styles.mastheadDateHeader}>
+                <Text style={styles.greetingText}>THE DAILY DIGEST</Text>
+                <View style={styles.mastheadStats}>
+                   <Text style={styles.statsText}>{articles.length} STORIES TODAY</Text>
+                </View>
+            </View>
             
             {featuredArticle && (
                 <View style={styles.heroSection}>
@@ -132,9 +152,13 @@ const HomeScreen = ({ route, navigation }) => {
                 </View>
             )}
             
-            {feedType === 'latest' && <Text style={styles.sectionTitle}>Latest News</Text>}
-            {feedType === 'trending' && <Text style={styles.sectionTitle}>Trending Stories</Text>}
-            {feedType === 'recommended' && <Text style={styles.sectionTitle}>Recommended For You</Text>}
+            <View style={styles.sectionDivider}>
+                <View style={styles.dividerLine} />
+                {feedType === 'latest' && <Text style={styles.sectionTitle}>LATEST UPDATES</Text>}
+                {feedType === 'trending' && <Text style={styles.sectionTitle}>TRENDING NOW</Text>}
+                {feedType === 'recommended' && <Text style={styles.sectionTitle}>EDITOR'S PICKS</Text>}
+                <View style={styles.dividerLine} />
+            </View>
         </View>
     );
 
@@ -212,11 +236,11 @@ const HomeScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.background, // #FAFAFA
+        backgroundColor: COLORS.background, // #FFFFFF
     },
     contentContainer: {
         flex: 1,
-        maxWidth: 1200, // Expanded for Magazine layout
+        maxWidth: 1300, 
         width: '100%',
         alignSelf: 'center',
     },
@@ -228,43 +252,71 @@ const styles = StyleSheet.create({
         height: 400,
     },
     list: {
-        paddingHorizontal: SIZES.spacing_md, // 16px
-        paddingVertical: SIZES.spacing_lg, // 24px
+        paddingHorizontal: SIZES.spacing_md,
+        paddingVertical: SIZES.spacing_xl,
     },
     columnWrapper: {
         justifyContent: 'flex-start',
-        marginHorizontal: -10, // counteract item padding
     },
     gridItem: {
-        paddingHorizontal: 10,
-        marginBottom: 20,
+        paddingHorizontal: 15,
+        marginBottom: 30,
     },
     listItem: {
         width: '100%',
         paddingBottom: 0,
     },
     heroSection: {
-        marginTop: 16,
-        marginBottom: 32,
+        marginTop: 0,
+        marginBottom: 48,
     },
     listHeader: {
-        marginBottom: SIZES.spacing_lg,
+        marginBottom: SIZES.spacing_xl,
+    },
+    mastheadDateHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'baseline',
+        borderBottomWidth: 1,
+        borderBottomColor: COLORS.border,
+        paddingBottom: 15,
+        marginBottom: 40,
     },
     greetingText: {
-        fontSize: 32,
-        fontWeight: '800',
+        fontSize: 24,
+        fontWeight: '900',
         color: COLORS.textPrimary,
-        marginBottom: 8,
-        fontFamily: 'Poppins-Bold',
-        letterSpacing: -1,
+        fontFamily: 'Playfair Display',
+        letterSpacing: 2,
+    },
+    mastheadStats: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    statsText: {
+        fontSize: 11,
+        fontWeight: '800',
+        color: COLORS.textTertiary,
+        letterSpacing: 1.5,
+    },
+    sectionDivider: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginVertical: 40,
+    },
+    dividerLine: {
+        flex: 1,
+        height: 1,
+        backgroundColor: COLORS.border,
     },
     sectionTitle: {
-        fontSize: 14,
-        fontWeight: '700',
-        color: COLORS.primary,
+        fontSize: 13,
+        fontWeight: '900',
+        color: COLORS.textPrimary,
         textTransform: 'uppercase',
-        letterSpacing: 2,
-        fontFamily: 'Poppins-Medium',
+        letterSpacing: 4,
+        paddingHorizontal: 25,
+        fontFamily: 'Inter',
     },
     footerLoader: {
         paddingVertical: SIZES.spacing_lg,
@@ -273,12 +325,14 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: 18,
         color: COLORS.textSecondary,
-        fontWeight: '600',
+        fontFamily: 'Playfair Display',
+        fontWeight: '700',
     },
     subEmptyText: {
         fontSize: 14,
         color: COLORS.textTertiary,
         marginTop: SIZES.spacing_sm,
+        fontFamily: 'Inter',
     },
 });
 

@@ -1,13 +1,13 @@
 export const API_CONFIG = {
   // Base URL for API
   BASE_URL: (typeof window !== 'undefined' && window.document)
-    ? 'http://localhost/vishwakannadanaadi-public/api'
-    : 'http://10.0.2.2/vishwakannadanaadi-public/api',
+    ? 'http://localhost/vk/vishwakannadanaadi-public/api'
+    : 'http://10.0.2.2/vk/vishwakannadanaadi-public/api',
 
   // Base URL for Images (Root of the project)
   BASE_IMAGE_URL: (typeof window !== 'undefined' && window.document)
-    ? 'http://localhost/vishwakannadanaadi-public'
-    : 'http://10.0.2.2/vishwakannadanaadi-public',
+    ? 'http://localhost/vk/vishwakannadanaadi-public'
+    : 'http://10.0.2.2/vk/vishwakannadanaadi-public',
 
   ENDPOINTS: {
     GUEST_REGISTER: '/guest/register-token.php',

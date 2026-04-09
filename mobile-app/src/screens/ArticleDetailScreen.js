@@ -19,6 +19,7 @@ import LikeButton from '../components/LikeButton';
 import VectorIcon from 'react-native-vector-icons/MaterialIcons';
 import { COLORS, SIZES, FONTS, SHADOWS } from '../constants/theme';
 import { getRandomImage, getImageUrl } from '../utils/images';
+import { Helmet } from 'react-helmet-async';
 
 const ArticleDetailScreen = ({ route, navigation }) => {
     const { articleId, title } = route.params; // Get ID and Title immediately
@@ -26,12 +27,26 @@ const ArticleDetailScreen = ({ route, navigation }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [randomImg, setRandomImg] = useState(null);
+    const [isSaved, setIsSaved] = useState(false);
 
     useEffect(() => {
         // Set a random image immediately to avoid pop-in
         setRandomImg(getRandomImage('general'));
         fetchArticleDetails();
+        checkSavedStatus();
     }, [articleId]);
+
+    const checkSavedStatus = async () => {
+        const saved = await StorageService.isArticleSaved(articleId);
+        setIsSaved(saved);
+    };
+
+    const handleSaveToggle = async () => {
+        if (article) {
+            const nowSaved = await StorageService.toggleSavedArticle(article);
+            setIsSaved(nowSaved);
+        }
+    };
 
     const fetchArticleDetails = async () => {
         try {
@@ -88,11 +103,21 @@ const ArticleDetailScreen = ({ route, navigation }) => {
 
     const handleShare = async () => {
         try {
-            await Share.share({
-                message: `Check out this article: ${article?.title || title}`,
-            });
+            if (Platform.OS === 'web' && navigator.share) {
+                // Native web share API
+                await navigator.share({
+                    title: article?.title || title,
+                    text: 'Read this article on Vishva Kannada Naadi',
+                    url: window.location.href,
+                });
+            } else {
+                // React Native Share / Fallback
+                await Share.share({
+                    message: `Check out this article: ${article?.title || title} \n\n Read more here:`,
+                });
+            }
         } catch (error) {
-            console.log(error);
+            console.log('Error sharing:', error);
         }
     };
 
@@ -122,12 +147,27 @@ const ArticleDetailScreen = ({ route, navigation }) => {
         ? getImageUrl(article.featured_image) 
         : null;
 
-    if (isWeb) {
+        if (isWeb) {
         return (
             <View style={{ flex: 1, backgroundColor: COLORS.surface }}>
+                <Helmet>
+                    <title>{article.title ? `${article.title} - Vishva Kannada Naadi` : 'Article'}</title>
+                    <meta property="og:title" content={article.title} />
+                    <meta property="og:description" content={article.content ? article.content.substring(0, 150) : ''} />
+                    {displayImage && <meta property="og:image" content={displayImage} />}
+                </Helmet>
                 <ScrollView contentContainerStyle={styles.webScrollViewContent}>
                     <View style={styles.webArticleContainer}>
                         
+                        {/* Web Back Button */}
+                        <TouchableOpacity 
+                            style={styles.webBackButton} 
+                            onPress={() => navigation.goBack()}
+                        >
+                            <VectorIcon name="arrow-back" size={20} color={COLORS.textPrimary} />
+                            <Text style={styles.webBackButtonText}>BACK</Text>
+                        </TouchableOpacity>
+
                         {/* Meta Under Title */}
                         <View style={styles.webMetaHeader}>
                             <Text style={styles.webCategoryText}>{article.category_name || 'News'}</Text>
@@ -137,7 +177,7 @@ const ArticleDetailScreen = ({ route, navigation }) => {
                         <Text style={styles.webTitle}>{article.title}</Text>
                         
                         <View style={styles.webActionBar}>
-                            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                            <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: '100%'}}>
                                 <Text style={styles.webAuthorDate}>By Vishva Kannada Naadi</Text>
                                 <View style={styles.dotSeparator} />
                                 <Text style={styles.webAuthorDate}>
@@ -146,13 +186,16 @@ const ArticleDetailScreen = ({ route, navigation }) => {
                                     })}
                                 </Text>
                             </View>
-                            <View style={styles.actionRight}>
+                            <View style={styles.actionRightAbsolute}>
                                 <LikeButton
                                     articleId={article.id}
                                     initialCount={article.like_count}
                                     initialLiked={article.is_liked}
                                     size={20}
                                 />
+                                <TouchableOpacity onPress={handleSaveToggle} style={styles.iconButton}>
+                                    <VectorIcon name={isSaved ? "bookmark" : "bookmark-border"} size={20} color={isSaved ? COLORS.primary : COLORS.textSecondary} />
+                                </TouchableOpacity>
                                 <TouchableOpacity onPress={handleShare} style={styles.iconButton}>
                                     <VectorIcon name="share" size={20} color={COLORS.textSecondary} />
                                 </TouchableOpacity>
@@ -232,6 +275,9 @@ const ArticleDetailScreen = ({ route, navigation }) => {
                             initialLiked={article.is_liked}
                             size={24}
                         />
+                        <TouchableOpacity onPress={handleSaveToggle} style={styles.iconButton}>
+                            <VectorIcon name={isSaved ? "bookmark" : "bookmark-border"} size={24} color={isSaved ? COLORS.primary : COLORS.textSecondary} />
+                        </TouchableOpacity>
                         <TouchableOpacity onPress={handleShare} style={styles.iconButton}>
                             <VectorIcon name="share" size={24} color={COLORS.textSecondary} />
                         </TouchableOpacity>
@@ -266,65 +312,99 @@ const styles = StyleSheet.create({
         backgroundColor: COLORS.surface,
         paddingVertical: 20,
     },
+    webBackButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 32,
+        alignSelf: 'flex-start',
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+    },
+    webBackButtonText: {
+        fontSize: 12,
+        fontWeight: '900',
+        color: COLORS.textPrimary,
+        marginLeft: 8,
+        fontFamily: 'Inter',
+        letterSpacing: 2,
+    },
     webMetaHeader: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
         marginBottom: 16,
     },
     webCategoryText: {
-        color: '#d32f2f',
+        color: COLORS.primary,
         fontSize: 14,
-        fontWeight: '800',
+        fontWeight: '900',
         textTransform: 'uppercase',
-        letterSpacing: 1,
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        letterSpacing: 2,
+        fontFamily: 'Inter',
     },
     webTitle: {
-        fontSize: 48,
-        lineHeight: 56,
-        fontWeight: '800',
-        color: '#111',
-        marginBottom: 24,
-        fontFamily: 'Georgia, serif',
+        fontSize: 56,
+        lineHeight: 64,
+        fontWeight: '900',
+        color: COLORS.textPrimary,
+        marginBottom: 32,
+        fontFamily: 'Playfair Display',
+        letterSpacing: -1,
+        textAlign: 'center',
     },
     webActionBar: {
+        position: 'relative',
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: 24,
+        marginBottom: 32,
+        width: '100%',
+    },
+    actionRightAbsolute: {
+        position: 'absolute',
+        right: 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
     },
     webAuthorDate: {
         fontSize: 14,
         color: COLORS.textSecondary,
-        fontWeight: '500',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontWeight: '700',
+        fontFamily: 'Inter',
+        textTransform: 'uppercase',
+        letterSpacing: 1,
     },
     dotSeparator: {
         width: 4,
         height: 4,
         borderRadius: 2,
         backgroundColor: COLORS.textTertiary,
-        marginHorizontal: 12,
+        marginHorizontal: 16,
     },
     webDivider: {
         height: 1,
-        backgroundColor: 'rgba(0,0,0,0.1)',
-        marginBottom: 32,
+        backgroundColor: COLORS.border,
+        marginBottom: 40,
     },
     webInlineImageContainer: {
         width: '100%',
         aspectRatio: 16 / 9,
-        marginBottom: 32,
+        marginBottom: 40,
         backgroundColor: COLORS.surfaceDark,
+        borderRadius: 0,
+        overflow: 'hidden',
     },
     webInlineImage: {
         width: '100%',
         height: '100%',
     },
     webContent: {
-        fontSize: 20,
-        lineHeight: 34,
-        color: '#333',
+        fontSize: 22,
+        lineHeight: 38,
+        color: COLORS.textBody,
         fontFamily: 'Georgia, serif',
     },
     container: {

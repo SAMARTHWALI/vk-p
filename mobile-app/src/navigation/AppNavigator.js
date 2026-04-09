@@ -62,9 +62,9 @@ function MainTabNavigator() {
 }
 
 // Root Stack Navigator
-export default function AppNavigator() {
+export default function AppNavigator({ navigationRef }) {
     return (
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef}>
             <View style={{ flex: 1, backgroundColor: '#F8F9FA' }}>
                 <WebNavbar />
                 <Stack.Navigator initialRouteName="Splash" screenOptions={{ headerShown: false }}>
